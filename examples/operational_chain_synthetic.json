@@ -14,14 +14,23 @@
         "name": "Reference Emitter",
         "vendor_name": "physec"
       },
-      "version": "0.1.4",
+      "version": "1.10.0",
+      "extensions": [
+        {
+          "name": "physec",
+          "uid": "42",
+          "version": "0.2.0"
+        }
+      ],
       "profiles": [
         "physical_site"
       ],
       "uid": "sessmiss-88121-cp-ny-04"
     },
-    "site_uid": "SITE-0042",
-    "site_name": "Harborview Logistics Park",
+    "physical_site": {
+      "uid": "SITE-0042",
+      "name": "Harborview Logistics Park"
+    },
     "patrol_tour": {
       "uid": "tour-nyp",
       "name": "North Yard Perimeter"
@@ -30,8 +39,10 @@
       "uid": "cp-ny-04",
       "name": "North Yard Dock 4",
       "location": {
-        "site_uid": "SITE-0042",
-        "site_name": "Harborview Logistics Park"
+        "physical_site": {
+          "uid": "SITE-0042",
+          "name": "Harborview Logistics Park"
+        }
       }
     },
     "actor": {
@@ -55,14 +66,23 @@
         "name": "Reference Emitter",
         "vendor_name": "physec"
       },
-      "version": "0.1.4",
+      "version": "1.10.0",
+      "extensions": [
+        {
+          "name": "physec",
+          "uid": "42",
+          "version": "0.2.0"
+        }
+      ],
       "profiles": [
         "physical_site"
       ],
       "uid": "shift-204418"
     },
-    "site_uid": "SITE-0042",
-    "site_name": "Harborview Logistics Park",
+    "physical_site": {
+      "uid": "SITE-0042",
+      "name": "Harborview Logistics Park"
+    },
     "post": {
       "uid": "post-sg-01",
       "name": "South Gatehouse",
@@ -93,15 +113,24 @@
         "name": "Reference Emitter",
         "vendor_name": "physec"
       },
-      "version": "0.1.4",
+      "version": "1.10.0",
+      "extensions": [
+        {
+          "name": "physec",
+          "uid": "42",
+          "version": "0.2.0"
+        }
+      ],
       "profiles": [
         "physical_site"
       ],
       "uid": "rpt-88490",
       "correlation_uid": "evt-2026-0314-tr01"
     },
-    "site_uid": "SITE-0042",
-    "site_name": "Harborview Logistics Park",
+    "physical_site": {
+      "uid": "SITE-0042",
+      "name": "Harborview Logistics Park"
+    },
     "incident_type_common": "trespass",
     "incident_type_internal": "Trespass",
     "disposition_details": {
@@ -125,15 +154,24 @@
         "name": "Reference Emitter",
         "vendor_name": "physec"
       },
-      "version": "0.1.4",
+      "version": "1.10.0",
+      "extensions": [
+        {
+          "name": "physec",
+          "uid": "42",
+          "version": "0.2.0"
+        }
+      ],
       "profiles": [
         "physical_site"
       ],
       "uid": "resp-31207-p3",
       "correlation_uid": "evt-2026-0314-tr01"
     },
-    "site_uid": "SITE-0042",
-    "site_name": "Harborview Logistics Park",
+    "physical_site": {
+      "uid": "SITE-0042",
+      "name": "Harborview Logistics Park"
+    },
     "response_resource": [
       {
         "uid": "unit-7",
@@ -164,15 +202,24 @@
         "name": "Reference Emitter",
         "vendor_name": "physec"
       },
-      "version": "0.1.4",
+      "version": "1.10.0",
+      "extensions": [
+        {
+          "name": "physec",
+          "uid": "42",
+          "version": "0.2.0"
+        }
+      ],
       "profiles": [
         "physical_site"
       ],
       "uid": "resp-31207-p4",
       "correlation_uid": "evt-2026-0314-tr01"
     },
-    "site_uid": "SITE-0042",
-    "site_name": "Harborview Logistics Park",
+    "physical_site": {
+      "uid": "SITE-0042",
+      "name": "Harborview Logistics Park"
+    },
     "response_resource": [
       {
         "uid": "unit-7",
@@ -203,15 +250,24 @@
         "name": "Reference Emitter",
         "vendor_name": "physec"
       },
-      "version": "0.1.4",
+      "version": "1.10.0",
+      "extensions": [
+        {
+          "name": "physec",
+          "uid": "42",
+          "version": "0.2.0"
+        }
+      ],
       "profiles": [
         "physical_site"
       ],
       "uid": "disp-77031",
       "correlation_uid": "evt-2026-0314-tr01"
     },
-    "site_uid": "SITE-0042",
-    "site_name": "Harborview Logistics Park",
+    "physical_site": {
+      "uid": "SITE-0042",
+      "name": "Harborview Logistics Park"
+    },
     "disposition_details": {
       "validation_level_id": 2,
       "verification_method_id": 9,

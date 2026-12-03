@@ -47,17 +47,11 @@ to do.
 
 ## Provenance
 
-This vocabulary was not designed at a whiteboard. It is the distillation of a
-live 44-flag operational taxonomy running in production at a US physical
-security firm, where every flag has been crosswalked to one of these
-values and exercised by real incident and dispatch reports since 2026-08 —
-first through an interim disposition crosswalk, then through a structured
-verification labeling layer feeding a live physec emitter. Flags too
+This vocabulary was not designed at a whiteboard. It was distilled from the
+incident taxonomy that a US physical security firm used in operation. Flags too
 granular for cross-organization comparability (catalytic converter theft,
 copper theft, gate tailgating) map into these values and carry their detail
 in `incident_type_internal` and the method-of-entry tagging instead.
 
-v0.1.1 adds `unclassified`, added after production measurement showed 15% of
-reports reach the emitter with no flag at all: without the value they were
-silently dropped from the event stream, which is worse than an honest
-unknown.
+v0.1.1 adds `unclassified`: a report with no classifying flag should be
+emitted with an honest unknown rather than dropped from the event stream.

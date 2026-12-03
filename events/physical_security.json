@@ -50,10 +50,6 @@
     "response_type": {
       "requirement": "optional"
     },
-    "site_zone": {
-      "group": "context",
-      "requirement": "recommended"
-    },
     "location": {
       "group": "context",
       "requirement": "recommended"

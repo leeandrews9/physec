@@ -1,9 +1,14 @@
 name: validate
 
-# Validates this extension against the upstream OCSF schema on every push and PR.
+# Validates this extension against upstream OCSF on every push and PR, twice:
+# against the release physec requires (1.10) and against upstream main, so
+# upstream drift shows up before it reaches a release.
 on:
   push:
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   ocsf-validate:
@@ -11,24 +16,37 @@ jobs:
     # type detection), so this MUST run on a POSIX runner. Do not switch
     # this to windows-latest.
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ocsf_ref: ["1.10", "main"]
+    name: ocsf-validate (${{ matrix.ocsf_ref }})
     steps:
       - name: Check out physec
         uses: actions/checkout@v4
         with:
           path: physec
 
-      - name: Set up Python
+      - name: Set up Python 3.12 (build and validator)
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Shallow-clone ocsf-schema
-        run: git clone --depth 1 https://github.com/ocsf/ocsf-schema.git
+      # build.py is the source of truth; the committed JSON must be its output.
+      - name: Generated JSON matches build.py
+        working-directory: physec
+        run: |
+          python build.py > /dev/null
+          git status --porcelain
+          git diff --exit-code
+
+      - name: Shallow-clone ocsf-schema at ${{ matrix.ocsf_ref }}
+        run: git clone --depth 1 --branch "${{ matrix.ocsf_ref }}" https://github.com/ocsf/ocsf-schema.git
 
       - name: Graft physec into extensions/
         run: |
           mkdir -p ocsf-schema/extensions/physec
-          rsync -a --exclude='.git' --exclude='.github' physec/ ocsf-schema/extensions/physec/
+          rsync -a --exclude='.git' --exclude='.github' --exclude='scripts' physec/ ocsf-schema/extensions/physec/
 
       - name: Install ocsf-validator
         # Intentionally unpinned: the point of this job is validating physec
@@ -36,5 +54,26 @@ jobs:
         # A red run here signals upstream drift worth knowing about.
         run: pip install ocsf-validator
 
+      # The validator reports a name that shadows core only as a warning, so a
+      # collision fails this step explicitly.
       - name: Run OCSF validator
-        run: python -m ocsf_validator ocsf-schema
+        run: |
+          python -m ocsf_validator ocsf-schema | tee validator.log
+          if grep -q "Name collision" validator.log; then echo "physec shadows a core name"; exit 1; fi
+
+      - name: Set up Python 3.14 (compiler)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # The compiler refuses an extension that shadows a core object; it is the
+      # check that caught physec 0.1.4 against OCSF 1.10.
+      - name: Compile with physec as an extension
+        run: |
+          python -m pip install ocsf-schema-compiler
+          ocsf-schema-compiler ocsf-schema -e ocsf-schema/extensions/physec > compiled.json 2> compile.log
+          cat compile.log
+          if grep -qi "warn" compile.log; then echo "compiler warnings"; exit 1; fi
+
+      - name: Check the examples against the compiled schema
+        run: python physec/scripts/check_examples.py compiled.json physec/examples/*.json

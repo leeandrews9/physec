@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the physec OCSF extension (v0.1 sketch)."""
+"""Generate the physec OCSF extension (v0.2.0; requires OCSF 1.10 or later)."""
 import json, os, shutil
 
 # Regenerates the schema JSON in place, next to this script. Only the
@@ -35,9 +35,9 @@ def enum(pairs):
 w("extension.json", {
     "uid": 42,
     "caption": "Physical Security",
-    "description": "The Physical Security extension defines event classes and objects for physical security operations, covering access control, alarm signalling and disposition, guard patrols, post staffing, response dispatch, and incident reporting. Event identifiers are crosswalked to established vocabularies including the SIA DC-03 format, the Ademco Contact ID protocol, ONVIF topic namespaces, and the ANSI/TMA AVS-01 alarm validation score.",
+    "description": "The Physical Security extension defines event classes and objects for physical security operations, covering access control, alarm signalling and disposition, guard patrols, post staffing, response dispatch, and incident reporting. Event identifiers are crosswalked to established vocabularies including the SIA DC-03 format, the Contact ID protocol (SIA DC-05), ONVIF topic namespaces, and the ANSI/TMA AVS-01 alarm validation score.",
     "name": "physec",
-    "version": "0.1.4",
+    "version": "0.2.0",
 })
 
 w("categories.json", {
@@ -145,7 +145,7 @@ DERIVATION = enum([
     (6, "Human Assessment", "Determined by a human operator."),
 ])
 
-w("dictionary.json", {
+DICT = {
     "caption": "Attribute Dictionary",
     "description": "Attributes defined by the Physical Security extension.",
     "name": "dictionary",
@@ -166,7 +166,7 @@ w("dictionary.json", {
         # --- crosswalk ------------------------------------------------
         "signal_code": {"caption": "Signal Code", "description": "The equivalent identifiers for this event in established physical security vocabularies.", "type": "signal_code"},
         "sia_dc03_code": {"caption": "SIA DC-03 Code", "description": "The two-character event code defined by the SIA DC-03 format standard.", "type": "string_t"},
-        "contact_id_code": {"caption": "Contact ID Code", "description": "The three-digit event code defined by the Ademco Contact ID protocol.", "type": "string_t"},
+        "contact_id_code": {"caption": "Contact ID Code", "description": "The three-digit event code defined by the Contact ID protocol (SIA DC-05).", "type": "string_t"},
         "contact_id_qualifier": {"caption": "Contact ID Qualifier", "description": "The Contact ID qualifier, where 1 indicates a new event, 3 a restore, and 6 a previously reported condition still present.", "type": "string_t"},
         "onvif_topic": {"caption": "ONVIF Topic", "description": "The ONVIF topic namespace string for this event.", "type": "string_t"},
         "osdp_reply": {"caption": "OSDP Reply", "description": "The OSDP reply name from which this event was derived.", "type": "string_t"},
@@ -175,7 +175,6 @@ w("dictionary.json", {
         # --- objects --------------------------------------------------
         "portal": {"caption": "Portal", "description": "The door, gate, turnstile, or other controlled opening.", "type": "portal"},
         "physical_credential": {"caption": "Physical Credential", "description": "The credential presented.", "type": "physical_credential"},
-        "site_zone": {"caption": "Site Zone", "description": "The site zone where the activity occurred: a defined area within a physical site that shares a common security posture.", "type": "site_zone"},
         "alarm_point": {"caption": "Alarm Point", "description": "The monitored point that generated the signal.", "type": "alarm_point"},
         "post": {"caption": "Post", "description": "The guard post.", "type": "post"},
         "checkpoint": {"caption": "Checkpoint", "description": "The patrol checkpoint.", "type": "checkpoint"},
@@ -201,7 +200,7 @@ w("dictionary.json", {
         # --- credential -----------------------------------------------
         "credential_type_id": {"caption": "Credential Type ID", "description": "The normalized form of the credential presented.", "type": "integer_t", "sibling": "credential_type", "enum": enum([
             (1, "Proximity Card", "A card, key fob, or tag that presents a static identifier to a reader and is not cryptographically authenticated, such as a 125 kHz proximity credential or a card read only by its serial number. The distinction from <code>2</code> 'Smart Card' is the absence of cryptographic authentication, not the operating frequency or form factor."),
-            (2, "Smart Card", "A contact or contactless credential that holds cryptographic keys and is authenticated through a cryptographic exchange with the reader, such as a PIV, CAC, or DESFire card. A smart card that is read only by its serial number, without cryptographic authentication, is a <code>1</code> 'Proximity Card'."),
+            (2, "Smart Card", "A contact or contactless credential that holds cryptographic keys and is authenticated through a cryptographic exchange with the reader, such as a PIV or CAC card or a contactless card with cryptographic keys. A smart card that is read only by its serial number, without cryptographic authentication, is a <code>1</code> 'Proximity Card'."),
             (3, "Mobile Credential", "A credential held on a mobile device and presented over NFC or Bluetooth, such as a mobile access badge in a wallet application."),
             (4, "PIN", "A keypad-entered personal identification number."),
             (5, "Biometric", "A biometric sample."),
@@ -213,17 +212,7 @@ w("dictionary.json", {
         "credential_status": {"caption": "Credential Status", "description": "The status of the credential, using the ONVIF credential reason vocabulary. Expected values are LockedOut, Blocked, Lost, Stolen, Damaged, Destroyed, Inactivity, Expired, and RenewalNeeded.", "type": "string_t"},
         "is_antipassback_violated": {"caption": "Antipassback Violated", "description": "Indicates the presentation violated an antipassback rule.", "type": "boolean_t"},
 
-        # --- zone / alarm point ---------------------------------------
-        "site_zone_type_id": {"caption": "Site Zone Type ID", "description": "The normalized classification of the site zone by security posture. These are generic tiers by security posture. Regime-specific tiers map onto them rather than extending the list: for example, a DoD or DOE Controlled, Limited, or Protected Area maps to Restricted, and an Exclusion, Vital, or Material Access Area maps to Critical. Carry the native tier name in <code>site_zone_type</code>.", "type": "integer_t", "sibling": "site_zone_type", "references": [{"description": "DoD 5200.08-R, Physical Security Program: restricted areas (controlled, limited, exclusion)", "url": "https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodm/520008rm.pdf"}, {"description": "10 CFR 73.2, NRC definitions: protected area, vital area, material access area", "url": "https://www.ecfr.gov/current/title-10/chapter-I/part-73/subpart-A/section-73.2"}], "enum": enum([
-            (1, "Perimeter", "The outer boundary of the site."),
-            (2, "Public", "An area open to the public."),
-            (3, "Restricted", "An area restricted to authorized persons."),
-            (4, "Critical", "An area containing critical assets."),
-            (5, "Transitional", "A lobby, corridor, or other transitional space."),
-            (6, "External", "An outdoor area within the site boundary."),
-        ])},
-        "site_zone_type": {"caption": "Site Zone Type", "description": "The site zone type, normalized to the caption of the <code>site_zone_type_id</code> value.", "type": "string_t"},
-        "is_armed": {"caption": "Armed", "description": "Indicates the zone or point was armed at the time of the event.", "type": "boolean_t"},
+        # --- alarm point (site_zone, is_armed, physical_site: core 1.10) ---
         "sensor_type": {"caption": "Sensor Type", "description": "The detection technology of the monitored point, for example contact, motion, glassbreak, seismic, beam, fence, radar, or lidar.", "type": "string_t"},
 
         # --- post / patrol --------------------------------------------
@@ -284,31 +273,25 @@ w("dictionary.json", {
         "narrative": {"caption": "Narrative", "description": "The free-text account of the incident recorded by the reporting person.", "type": "string_t"},
         "is_reportable": {"caption": "Reportable", "description": "Indicates the incident meets a client or regulatory reporting threshold.", "type": "boolean_t"},
         "loss_amount": {"caption": "Loss Amount", "description": "The estimated financial loss associated with the incident, in the smallest unit of the reporting currency.", "type": "long_t"},
-
-        # --- site context (profile) ---------------------------------------
-        "site_uid": {"caption": "Site UID", "description": "The unique identifier of the physical site.", "type": "string_t"},
-        "site_name": {"caption": "Site Name", "description": "The name of the physical site.", "type": "string_t"},
-        "building": {"caption": "Building", "description": "The building within the site.", "type": "string_t"},
-        "floor": {"caption": "Floor", "description": "The floor or level within the building.", "type": "string_t"},
     },
-})
+}
 
-# ---------------------------------------------------------------- profile
-w("profiles/physical_site.json", {
-    "caption": "Physical Site",
-    "description": "The Physical Site profile adds physical location context to any event class. Applying it to core Identity and Access Management or Authentication classes allows logical access events to be correlated with physical presence at the same site.",
-    "meta": "profile",
-    "name": "physical_site",
-    "attributes": {
-        "site_uid": {"requirement": "recommended"},
-        "site_name": {"requirement": "optional"},
-        "building": {"requirement": "optional"},
-        "floor": {"requirement": "optional"},
-        "site_zone": {"requirement": "optional"},
-    },
-})
+# Every enum with a string sibling carries the core Unknown (0) and Other (99)
+# entries, and the sibling says that for Other it is defined by the event source.
+for _k, _a in DICT["attributes"].items():
+    if "enum" in _a and "sibling" in _a:
+        _noun = _a["sibling"].replace("_", " ")
+        _a["enum"] = {"0": {"caption": "Unknown", "description": f"The {_noun} is unknown."},
+                      **_a["enum"],
+                      "99": {"caption": "Other", "description": f"The {_noun} is not mapped. See the <code>{_a['sibling']}</code> attribute, which contains a data source specific value."}}
+        _s = DICT["attributes"].get(_a["sibling"])
+        if _s is not None:
+            _s["description"] += " In the case of 'Other', it is defined by the event source."
+w("dictionary.json", DICT)
+
 
 # ---------------------------------------------------------------- objects
+# site context: core 1.10 physical_site profile and object, and site_zone object.
 w("objects/signal_code.json", {
     "caption": "Signal Code",
     "description": "The Signal Code object carries the equivalent identifiers for an event in established physical security vocabularies. Populating it allows a normalized event to be traced back to the code the originating system actually transmitted, and allows consumers to match on a vocabulary they already support.",
@@ -356,20 +339,6 @@ w("objects/physical_credential.json", {
     },
 })
 
-w("objects/site_zone.json", {
-    "caption": "Site Zone",
-    "description": "The Site Zone object describes a site zone: a defined area within a physical site that shares a common security posture. Named to stay clear of the core zone dictionary attribute, which means a network zone.",
-    "extends": "_entity",
-    "name": "site_zone",
-    "observable": 42003,
-    "attributes": {
-        "site_zone_type_id": {"group": "classification", "requirement": "recommended"},
-        "site_zone_type": {"requirement": "optional"},
-        "is_armed": {"requirement": "optional"},
-        "location": {"requirement": "optional"},
-    },
-})
-
 w("objects/alarm_point.json", {
     "caption": "Alarm Point",
     "description": "The Alarm Point object describes a monitored detection point, such as a contact, motion sensor, or beam, and the panel or device that supervises it.",
@@ -378,7 +347,7 @@ w("objects/alarm_point.json", {
     "observable": 42004,
     "attributes": {
         "sensor_type": {"requirement": "recommended"},
-        "is_armed": {"requirement": "recommended"},
+        "is_armed": {"description": "Indicates whether the alarm point was armed (active) at the time of the event. <code>false</code> means it was disarmed.", "requirement": "recommended"},
         "site_zone": {"requirement": "recommended"},
         "device": {"requirement": "optional"},
     },
@@ -461,23 +430,6 @@ w("objects/disposition_details.json", {
     },
 })
 
-# extend core location, gated behind the profile: the site attributes appear
-# only when the physical_site profile is applied, never as an unconditional
-# patch to a core object (OCSF mappings-call guidance, 2026-08-20).
-w("objects/location.json", {
-    "caption": "Geo Location",
-    "description": "Adds physical site context to the core Geo Location object when the Physical Site profile is applied. With the profile applied, <code>site_uid</code> alone satisfies the object's at-least-one constraint, so an indoor reader, checkpoint, or device need not carry geographic attributes.",
-    "extends": "location",
-    "profiles": ["physical_site"],
-    "attributes": {
-        "site_uid": {"requirement": "recommended"},
-        "site_name": {"requirement": "optional"},
-        "building": {"requirement": "optional"},
-        "floor": {"requirement": "optional"},
-    },
-    "constraints": {"at_least_one": ["city", "country", "postal_code", "region", "site_uid"]},
-})
-
 # ---------------------------------------------------------------- events
 CAT = "physical_security"
 
@@ -503,7 +455,6 @@ w("events/physical_security.json", {
         "certainty": {"requirement": "optional"},
         "response_type_id": {"requirement": "optional"},
         "response_type": {"requirement": "optional"},
-        "site_zone": {"group": "context", "requirement": "recommended"},
         "location": {"group": "context", "requirement": "recommended"},
         "device": {"group": "context", "requirement": "optional", "profile": None},
         "actor": {"group": "context", "requirement": "optional", "profile": None},
@@ -540,7 +491,7 @@ w("events/alarm_signal_activity.json", {
     "uid": 2,
     "caption": "Alarm Signal Activity",
     "category": CAT,
-    "description": "Alarm Signal Activity events report signals received from intrusion, environmental, and supervisory detection points. The event type describes what kind of condition was reported; the lifecycle attribute inherited from the base class describes the state transition, mirroring the modifier letter in the SIA DC-03 format and the qualifier field in the Ademco Contact ID protocol. Restore and trouble conditions are therefore not separate activities. Opening and Closing apply to an area or partition rather than to a point: carry the area in <code>site_zone</code>, whose <code>is_armed</code> attribute records the resulting state, and name an <code>alarm_point</code> only when the arming device itself is known.",
+    "description": "Alarm Signal Activity events report signals received from intrusion, environmental, and supervisory detection points. The event type describes what kind of condition was reported; the lifecycle attribute inherited from the base class describes the state transition, mirroring the modifier letter in the SIA DC-03 format and the qualifier field in the Contact ID protocol (SIA DC-05). Restore and trouble conditions are therefore not separate activities. Opening and Closing apply to an area or partition rather than to a point: carry the area in <code>physical_site.site_zone</code>, whose <code>is_armed</code> attribute records the resulting state, and name an <code>alarm_point</code> only when the arming device itself is known.",
     "extends": "physical_security",
     "name": "alarm_signal_activity",
     "attributes": {
@@ -559,7 +510,7 @@ w("events/alarm_signal_activity.json", {
         ])},
         "alarm_point": {"group": "primary", "requirement": "recommended"},
     },
-    "constraints": {"at_least_one": ["alarm_point", "site_zone"]},
+    "constraints": {"at_least_one": ["alarm_point", "physical_site"]},
 })
 
 w("events/alarm_disposition_activity.json", {

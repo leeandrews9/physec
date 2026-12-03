@@ -1,6 +1,6 @@
 [
   {
-    "_comment": "1 of 3 — Raw signal. A perimeter beam trips at 02:14. This is what every alarm system in the world already emits, normalized and crosswalked to the codes the panel actually sent.",
+    "_comment": "1 of 3 — SYNTHETIC example — invented site, times, and identifiers; no operational data. Raw signal. A perimeter beam trips at 02:14. This is what every alarm system in the world already emits, normalized and crosswalked to the codes the panel actually sent.",
     "class_uid": 4230002,
     "category_uid": 4230,
     "activity_id": 2,
@@ -13,7 +13,14 @@
         "name": "Reference Emitter",
         "vendor_name": "physec"
       },
-      "version": "0.1.4",
+      "version": "1.10.0",
+      "extensions": [
+        {
+          "name": "physec",
+          "uid": "42",
+          "version": "0.2.0"
+        }
+      ],
       "profiles": [
         "physical_site"
       ],
@@ -26,8 +33,10 @@
       "native_type": "PERIM_BEAM_W_FENCE_3"
     },
     "derivation_id": 1,
-    "site_uid": "SITE-0417",
-    "site_name": "Inland Empire Distribution Center",
+    "physical_site": {
+      "uid": "SITE-0417",
+      "name": "Inland Empire Distribution Center"
+    },
     "alarm_point": {
       "uid": "AP-W-FENCE-03",
       "name": "West fence beam 3",
@@ -36,13 +45,13 @@
       "site_zone": {
         "uid": "Z-PERIM-W",
         "name": "West perimeter",
-        "site_zone_type_id": 1
+        "type_id": 1
       }
     },
     "message": "Perimeter beam activation, west fence segment 3."
   },
   {
-    "_comment": "2 of 3 — Disposition. An operator pulls the camera, sees a coyote, and closes it. THIS is the record that does not exist in any system today. Level 0 + cause 7 + no dispatch, with the latency attached.",
+    "_comment": "2 of 3 — SYNTHETIC example — invented site, times, and identifiers; no operational data. Disposition. An operator pulls the camera, sees a coyote, and closes it. THIS is the record that does not exist in any system today. Level 0 + cause 7 + no dispatch, with the latency attached.",
     "class_uid": 4230003,
     "category_uid": 4230,
     "activity_id": 1,
@@ -54,13 +63,22 @@
         "name": "Reference Emitter",
         "vendor_name": "physec"
       },
-      "version": "0.1.4",
+      "version": "1.10.0",
+      "extensions": [
+        {
+          "name": "physec",
+          "uid": "42",
+          "version": "0.2.0"
+        }
+      ],
       "profiles": [
         "physical_site"
       ],
       "correlation_uid": "evt-2026-0214-a91f"
     },
-    "site_uid": "SITE-0417",
+    "physical_site": {
+      "uid": "SITE-0417"
+    },
     "alarm_point": {
       "uid": "AP-W-FENCE-03",
       "name": "West fence beam 3"
@@ -77,7 +95,7 @@
     "message": "Video review: single coyote transiting the fence line. No human presence. Cleared without dispatch."
   },
   {
-    "_comment": "3 of 3 — The counterfactual. Same beam, same night, different outcome. Two persons on camera cutting fence: Level 3, dispatched, on scene in 6m41s. Same correlation pattern, opposite label.",
+    "_comment": "3 of 3 — SYNTHETIC example — invented site, times, and identifiers; no operational data. The counterfactual. Same beam, same night, different outcome. Two persons on camera cutting fence: Level 3, dispatched, on scene in 6m41s. Same correlation pattern, opposite label.",
     "class_uid": 4230003,
     "category_uid": 4230,
     "activity_id": 2,
@@ -89,13 +107,22 @@
         "name": "Reference Emitter",
         "vendor_name": "physec"
       },
-      "version": "0.1.4",
+      "version": "1.10.0",
+      "extensions": [
+        {
+          "name": "physec",
+          "uid": "42",
+          "version": "0.2.0"
+        }
+      ],
       "profiles": [
         "physical_site"
       ],
       "correlation_uid": "evt-2026-0214-c02d"
     },
-    "site_uid": "SITE-0417",
+    "physical_site": {
+      "uid": "SITE-0417"
+    },
     "alarm_point": {
       "uid": "AP-W-FENCE-03",
       "name": "West fence beam 3"

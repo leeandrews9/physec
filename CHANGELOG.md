@@ -1,9 +1,48 @@
 # Changelog
 
+## 0.2.0 — 2026-12-03
+
+Aligns physec with OCSF 1.10, which merged its site context as core
+([#1750](https://github.com/ocsf/ocsf-schema/pull/1750)), and with the core
+category proposal ([#1758](https://github.com/ocsf/ocsf-schema/pull/1758)).
+**Breaking:** requires OCSF 1.10 or later, and site paths change; see
+"Migrating from 0.1.x" in the README. Class uids, activity ids, and object
+names are unchanged.
+
+- **Site context now comes from core.** physec no longer defines the
+  `physical_site` profile, the `site_zone` object, the `location` patch, or
+  the `site_uid`, `site_name`, `building`, `floor`, `site_zone`,
+  `site_zone_type_id`, `site_zone_type`, and `is_armed` attributes. Against
+  OCSF 1.10 the compiler refused 0.1.4 because physec's `site_zone` shadowed
+  the core object. The base class applies the core `physical_site` profile,
+  so site identity is `physical_site.uid` and `physical_site.name`, and the
+  zone type is `physical_site.site_zone.type_id`. Observable type id 42003
+  (`site_zone`) is retired.
+- **`alarm_signal_activity`: `at_least_one [alarm_point, physical_site]`**,
+  and the description carries the area in `physical_site.site_zone`.
+  `alarm_point` describes its own `is_armed`.
+- **Unknown (0) and Other (99) on every enum with a string sibling**
+  (thirteen), and each sibling says that for Other it is defined by the event
+  source, as core enums do. No existing value is renumbered.
+- **Product names removed from descriptions:** the Contact ID protocol is
+  cited by its standard, SIA DC-05, and the Smart Card value names no card
+  product.
+- **Examples** use the 0.2.0 paths, and stamp `metadata.version` with the
+  OCSF version and physec in `metadata.extensions[]`.
+- **One source for physec and #1758.** On 2026-12-03, `build.py` output
+  converted to core layout matched the #1758 branch at `80eeee28` with no
+  difference.
+- **CI** runs against OCSF 1.10 and upstream main, checks that the committed
+  JSON matches `build.py`, fails on any name collision, compiles with physec
+  as an extension, and checks the examples against the compiled schema
+  (`scripts/check_examples.py`).
+- README: status, contents, and validation instructions updated; the
+  description of the earlier production use is in the past tense.
+
 ## 0.1.4 — 2026-10-13
 
-Applies the 2026-09-24 OCSF mappings-call decisions and the findings of the
-Lenel OnGuard mapping exercise (2026-09-29) so the extension matches the core
+Applies the 2026-09-24 OCSF mappings-call decisions and the findings of an
+access-control mapping exercise (2026-09-29) so the extension matches the core
 pull requests ([#1750](https://github.com/ocsf/ocsf-schema/pull/1750),
 [#1758](https://github.com/ocsf/ocsf-schema/pull/1758)). Two renames, one
 renumber, three shape fixes. Class uids are unchanged.
@@ -20,8 +59,8 @@ renumber, three shape fixes. Class uids are unchanged.
 - **`physical_access_activity`: `Access Granted` (1) and `Access Denied` (2)
   removed; values 3–12 renumbered 1–10.** The access decision is an
   Authentication event (core class 3002) with the `physical_site` profile, as
-  the class text and the pull requests already said; a Lenel row validated as
-  both, which was the overlap the maintainers asked to remove. The class now
+  the class text and the pull requests already said; an access-control row
+  validated as both, which was the overlap the maintainers asked to remove. The class now
   reports only what happened at the portal after the decision. No producer has
   emitted this class; the Tailgate example moves from activity 10 to 8. The
   redundant `at_least_one [portal, physical_credential]` constraint is dropped
@@ -70,10 +109,8 @@ changed.
   Unsubstantiated` (7) added.** Value 5 now means a resource arrived and
   established that the condition was not genuine. A resource that arrived and
   could neither confirm nor rule out the condition is the new value 7, so
-  consumers do not read an inconclusive visit as a confirmed false alarm. In a
-  production corpus from a US guarding and monitoring operation, all 66
-  "no event" dispatch outcomes carry no identified false-alarm cause; under
-  the old definition every one of them was emitted as unfounded. Values 1–6
+  consumers do not read an inconclusive visit as a confirmed false alarm: a
+  visit that finds nothing has not identified a false-alarm cause. Values 1–6
   are unchanged.
 
 ## 0.1.2 — 2026-09-09
@@ -126,9 +163,8 @@ dictionary name. No class shapes, uids, or activity enums changed.
 ### Added
 
 - `incident_type_common` vocabulary value **`unclassified`** (24 → 25
-  values). Production measurement showed 15% of reports arrive with no
-  classifying flag; without this value they were silently dropped from the
-  event stream.
+  values). A producer may have a report with no classifying flag; the value
+  lets it emit the event instead of dropping it.
 
 ## 0.1.0 — 2026-08-15
 
